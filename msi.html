@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Computer Store - MSI Stealth 18 HX AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap');
+
+        * {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            position: relative;
+            font-weight: 500;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            border-radius: 10px;
+        }
+
+        /* Navbar scroll effect */
+        .navbar-scrolled {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Mobile menu transition */
+        #mobileMenuOverlay {
+            transition: opacity 0.3s ease;
+        }
+
+        #mobileMenuOverlay>div {
+            transition: transform 0.3s ease;
+        }
+
+        #mobileMenuOverlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #mobileMenuOverlay.hidden>div {
+            transform: translateX(100%);
+        }
+
+        /* Size selector */
+        .size-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .size-option.selected {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Color selector */
+        .color-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .color-option.selected {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #4ECDC4;
+        }
+
+        /* Quantity selector */
+        .quantity-btn {
+            transition: all 0.2s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: white;
+        }
+
+        .quantity-btn:hover {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border-color: transparent;
+        }
+
+        .quantity-display {
+            width: 60px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-top: 2px solid #e5e7eb;
+            border-bottom: 2px solid #e5e7eb;
+            background: white;
+        }
+
+        /* Product image gallery */
+        .thumb-image {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .thumb-image:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        .thumb-image.selected {
+            border: 2px solid #4ECDC4;
+            opacity: 1;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb a:hover {
+            color: #FF6B6B;
+        }
+
+        /* Cart sidebar */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .cart-overlay.open {
+            display: block;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 1rem 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 overflow-x-hidden">
+    <!-- Navbar - Same as homepage -->
+    <nav class="bg-white/80 backdrop-blur-xl shadow-lg fixed w-full z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="index.html" class="text-3xl font-extrabold relative group">
+                    <span class="gradient-text">X Computer Store</span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html#home"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Home</a>
+
+                    <!-- Shop Dropdown -->
+                    <div class="relative group">
+                        <button
+                            class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium flex items-center">
+                            Shop <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div
+                            class="absolute top-full left-0 w-48 bg-white shadow-xl rounded-lg hidden group-hover:block">
+                            <a href="index.html#gaming" class="block px-4 py-3 hover:bg-gray-100">Gaming PCs</a>
+                            <a href="index.html#asus" class="block px-4 py-3 hover:bg-gray-100">Asus</a>
+                            <a href="index.html#msi" class="block px-4 py-3 hover:bg-gray-100">Msi</a>
+                            <a href="index.html#lenovo" class="block px-4 py-3 hover:bg-gray-100">Lenovo</a>
+                        </div>
+                    </div>
+                    <a href="index.html#reviews"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Reviews</a>
+                    <a href="index.html#support"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Support</a>
+                    <a href="index.html#contact"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Contact</a>
+
+                    <!-- Cart Icon with Badge -->
+                    <button id="cartIcon" class="relative">
+                        <i class="fas fa-shopping-bag text-xl text-gray-700 hover:text-red-500 transition-colors"></i>
+                        <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                            0
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Mobile Button -->
+                <button id="menuBtn"
+                    class="md:hidden text-gray-700 hover:text-red-500 focus:outline-none transition-colors">
+                    <i class="fas fa-bars text-3xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden transition-opacity">
+        <div
+            class="absolute right-0 top-0 h-full w-80 bg-white/95 backdrop-blur-xl shadow-2xl transform transition-transform duration-300 ease-in-out">
+            <div class="p-8">
+                <button id="closeMenuBtn"
+                    class="absolute top-6 right-6 text-gray-500 hover:text-red-500 transition-colors">
+                    <i class="fas fa-times text-3xl"></i>
+                </button>
+
+                <div class="mb-10">
+                    <h2 class="text-3xl font-extrabold gradient-text">X Computer Store</h2>
+                </div>
+
+                <!-- Mobile Navigation -->
+                <ul class="space-y-4">
+                    <li><a href="index.html#home" class="mobile-link block text-gray-700 hover:text-red-500 py-2"><i
+                                class="fas fa-home mr-3 text-red-400"></i> Home</a></li>
+
+                    <!-- Mobile Shop Categories -->
+                    <li class="py-2">
+                        <div class="text-gray-700 font-medium mb-2"><i class="fas fa-laptop mr-3 text-teal-400"></i>
+                            Shop</div>
+                        <ul class="pl-10 space-y-2">
+                            <li><a href="index.html#gaming"
+                                    class="mobile-link text-gray-600 hover:text-red-500 block">Gaming PCs</a></li>
+                            <li><a href="index.html#asus"
+                                    class="mobile-link text-gray-600 hover:text-red-500 block">Asus</a></li>
+                            <li><a href="index.html#lenovo"
+                                    class="mobile-link text-gray-600 hover:text-red-500 block">Lenovo</a></li>
+                            <li><a href="index.html#msi"
+                                    class="mobile-link text-gray-600 hover:text-red-500 block">msi</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="index.html#reviews" class="mobile-link block text-gray-700 hover:text-red-500 py-2"><i
+                                class="fas fa-star mr-3 text-purple-400"></i> Reviews</a></li>
+                    <li><a href="index.html#support" class="mobile-link block text-gray-700 hover:text-red-500 py-2"><i
+                                class="fas fa-headset mr-3 text-blue-400"></i> Support</a></li>
+                    <li><a href="index.html#contact" class="mobile-link block text-gray-700 hover:text-red-500 py-2"><i
+                                class="fas fa-envelope mr-3 text-green-400"></i> Contact</a></li>
+
+                    <!-- Cart in mobile -->
+                    <li class="pt-4 border-t">
+                        <a href="#" id="mobileCartLink" class="mobile-link block text-gray-700 hover:text-red-500 py-2">
+                            <i class="fas fa-shopping-bag mr-3"></i> Bag (<span id="mobileCartCount">0</span>)
+                        </a>
+                    </li>
+
+                    <li class="pt-4">
+                        <a href="#get-started"
+                            class="block bg-gradient-to-r from-red-500 to-teal-400 text-white px-6 py-3 rounded-full text-center font-semibold">
+                            Get Started
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="p-6">
+            <!-- Cart Header -->
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Your Bag</h2>
+                <button id="closeCart" class="text-gray-500 hover:text-red-500 transition-colors">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items Container -->
+            <div id="cartItemsContainer" class="space-y-4">
+                <!-- Cart items will be dynamically added here -->
+            </div>
+
+            <!-- Cart Footer -->
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="font-semibold text-gray-600">Subtotal:</span>
+                    <span id="cartSubtotal" class="text-xl font-bold text-gray-800">$0.00</span>
+                </div>
+                
+                <!-- Free shipping message -->
+                <div class="bg-green-50 text-green-600 p-3 rounded-lg text-sm mb-4">
+                    <i class="fas fa-truck mr-2"></i> Free shipping on orders over $500
+                </div>
+
+                <!-- Checkout Button -->
+                <button class="w-full bg-gradient-to-r from-red-500 to-teal-400 text-white py-4 rounded-lg font-semibold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300">
+                    CHECKOUT
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="notificationMessage">Item added to bag!</span>
+    </div>
+
+    <!-- Product Detail Section -->
+    <section class="pt-32 pb-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <!-- Breadcrumb -->
+            <div class="flex items-center space-x-2 text-sm text-gray-500 mb-8">
+                <a href="index.html" class="hover:text-red-500 transition">Home</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="index.html" class="hover:text-red-500 transition">Shop</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="index.html#msi" class="hover:text-red-500 transition">MSI</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 font-medium">MSI Stealth 18 HX AI</span>
+            </div>
+
+            <!-- Product Detail Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Product Images -->
+                <div>
+                    <!-- Main Image -->
+                    <div
+                        class="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl overflow-hidden mb-4 aspect-square flex items-center justify-center relative">
+                        <img src="./img/msigaming.jpg" alt="MSI Stealth 18 HX AI" class="w-full h-full object-cover">
+                        <!-- Best Seller Badge -->
+                        <span
+                            class="absolute top-6 left-6 bg-red-500 text-white px-4 py-1 rounded-full text-sm font-bold">Best
+                            Seller</span>
+                    </div>
+
+                    <!-- Thumbnail Images -->
+                    <div class="grid grid-cols-4 gap-4">
+                        <div
+                            class="thumb-image selected bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg aspect-square cursor-pointer overflow-hidden">
+                            <img src="./img/msigaming.jpg" alt="MSI Stealth" class="w-full h-full object-cover">
+                        </div>
+                        <div
+                            class="thumb-image bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg aspect-square cursor-pointer overflow-hidden">
+                            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/25202006/121223_CES_2024_MSI_Stealth_18_laptop_ADiBenedetto_0001.jpg?quality=90&strip=all&crop=0,0,100,100" alt="Thumbnail" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div>
+                    <!-- Best Seller Badge -->
+                    <span
+                        class="inline-block bg-gradient-to-r from-red-500 to-teal-400 text-white px-4 py-1 rounded-full text-sm font-bold mb-4">
+                        Best Seller
+                    </span>
+
+                    <!-- Title -->
+                    <h1 class="text-4xl font-bold text-gray-800 mb-4">MSI Stealth 18 HX AI</h1>
+
+                    <!-- Price -->
+                    <div class="flex items-center space-x-4 mb-6">
+                        <span class="text-3xl font-bold text-gray-800">$2,299</span>
+                        <span class="text-xl text-gray-400 line-through">$2,699</span>
+                        <span class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm font-bold">-15%</span>
+                    </div>
+
+                    <!-- Color Selection -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Color</h3>
+                        <div class="flex space-x-3">
+                            <button
+                                class="color-option selected w-10 h-10 bg-gray-900 rounded-full border-2 border-white shadow-md"
+                                title="Black"></button>
+
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">Select: <span id="selectedColor" class="font-medium text-gray-700">Black</span></p>
+                    </div>
+
+                    <!-- Specifications -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Specifications</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li><span class="font-medium">Processor:</span> Intel Core i9-14900HX</li>
+                            <li><span class="font-medium">Graphics:</span> NVIDIA RTX 4080 12GB</li>
+                            <li><span class="font-medium">Memory:</span> 32GB DDR5 RAM</li>
+                            <li><span class="font-medium">Storage:</span> 1TB NVMe SSD</li>
+                            <li><span class="font-medium">Display:</span> 18" 240Hz QHD+</li>
+                            <li><span class="font-medium">AI Features:</span> MSI AI Engine</li>
+                        </ul>
+                    </div>
+
+                    <!-- Quantity Selector -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Quantity</h3>
+                        <div class="flex items-center space-x-2">
+                            <button class="quantity-btn" id="decreaseQty">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <div class="quantity-display" id="quantityDisplay">1</div>
+                            <button class="quantity-btn" id="increaseQty">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Add to Bag Button -->
+                    <button id="addToBagBtn"
+                        class="w-full bg-gradient-to-r from-red-500 to-teal-400 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-shopping-bag mr-3"></i>
+                        ADD TO BAG
+                    </button>
+
+                    <!-- Free shipping message -->
+                    <div class="mt-4 bg-green-50 text-green-600 p-3 rounded-lg text-sm">
+                        <i class="fas fa-truck mr-2"></i> Free shipping on orders over $500
+                    </div>
+                    
+                    <!-- Warranty -->
+                    <div class="mt-2 bg-blue-50 text-blue-600 p-3 rounded-lg text-sm">
+                        <i class="fas fa-shield-alt mr-2"></i> 2 Year Warranty Included
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold gradient-text mb-4">X Computer Store</h3>
+                    <p class="text-gray-400">Your trusted source for premium computers since 2020.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Shop</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="index.html#gaming" class="hover:text-white transition">Gaming PCs</a></li>
+                        <li><a href="index.html#asus" class="hover:text-white transition">Asus</a></li>
+                        <li><a href="index.html#msi" class="hover:text-white transition">Msi</a></li>
+                        <li><a href="index.html#lenovo" class="hover:text-white transition">Lenovo</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="index.html#contact" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition">Shipping</a></li>
+                        <li><a href="#" class="hover:text-white transition">Returns</a></li>
+                        <li><a href="#" class="hover:text-white transition">Warranty</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-red-500 transition"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-500 transition"><i
+                                class="fab fa-twitter"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-purple-500 transition"><i
+                                class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 X Computer Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop"
+        class="fixed bottom-8 right-8 w-12 h-12 bg-gradient-to-r from-red-500 to-teal-500 rounded-full shadow-lg opacity-0 invisible transition-all duration-300 hover:scale-110 z-50">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <script>
+        // Mobile Menu
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+
+        function openMobileMenu() {
+            mobileMenuOverlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            mobileMenuOverlay.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        menuBtn?.addEventListener('click', openMobileMenu);
+        closeMenuBtn?.addEventListener('click', closeMobileMenu);
+
+        mobileMenuOverlay?.addEventListener('click', function (e) {
+            if (e.target === mobileMenuOverlay) {
+                closeMobileMenu();
+            }
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        // Back to Top
+        const backToTop = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 300) {
+                backToTop.style.opacity = '1';
+                backToTop.style.visibility = 'visible';
+            } else {
+                backToTop.style.opacity = '0';
+                backToTop.style.visibility = 'hidden';
+            }
+        });
+
+        backToTop.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function () {
+            const navbar = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                navbar.classList.add('navbar-scrolled');
+            } else {
+                navbar.classList.remove('navbar-scrolled');
+            }
+        });
+
+        // Color selection
+        const colorOptions = document.querySelectorAll('.color-option');
+        const selectedColorSpan = document.getElementById('selectedColor');
+        
+        colorOptions.forEach(option => {
+            option.addEventListener('click', function () {
+                colorOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                // Update selected color text
+                const color = this.getAttribute('title') || 'Black';
+                selectedColorSpan.textContent = color;
+            });
+        });
+
+        // Quantity selector
+        let quantity = 1;
+        const quantityDisplay = document.getElementById('quantityDisplay');
+        const decreaseBtn = document.getElementById('decreaseQty');
+        const increaseBtn = document.getElementById('increaseQty');
+        const maxQuantity = 10;
+
+        function updateQuantityDisplay() {
+            quantityDisplay.textContent = quantity;
+        }
+
+        decreaseBtn?.addEventListener('click', () => {
+            if (quantity > 1) {
+                quantity--;
+                updateQuantityDisplay();
+            }
+        });
+
+        increaseBtn?.addEventListener('click', () => {
+            if (quantity < maxQuantity) {
+                quantity++;
+                updateQuantityDisplay();
+            } else {
+                showNotification(`Maximum ${maxQuantity} items per order`, 'error');
+            }
+        });
+
+        // Thumbnail selection
+        const thumbnails = document.querySelectorAll('.thumb-image');
+        thumbnails.forEach(thumb => {
+            thumb.addEventListener('click', function () {
+                thumbnails.forEach(t => t.classList.remove('selected'));
+                this.classList.add('selected');
+
+                // Update main image
+                const mainImage = document.querySelector('.aspect-square img');
+                const thumbImg = this.querySelector('img');
+                if (mainImage && thumbImg) {
+                    mainImage.src = thumbImg.src;
+                }
+            });
+        });
+
+        // Cart functionality - Shared with homepage
+        let cartItems = [];
+
+        // Load cart from localStorage
+        function loadCart() {
+            const savedCart = localStorage.getItem('cartItems');
+            if (savedCart) {
+                cartItems = JSON.parse(savedCart);
+            }
+            updateCartDisplay();
+        }
+
+        // Save cart to localStorage
+        function saveCart() {
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+        }
+
+        // Notification
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notificationMessage');
+
+        function showNotification(message, type = 'success') {
+            notificationMessage.textContent = message;
+            notification.className = 'notification';
+            if (type === 'error') {
+                notification.classList.add('error');
+            }
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // Cart elements
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartIcon = document.getElementById('cartIcon');
+        const closeCart = document.getElementById('closeCart');
+        const cartCount = document.getElementById('cartCount');
+        const mobileCartCount = document.getElementById('mobileCartCount');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartSubtotal = document.getElementById('cartSubtotal');
+        const addToBagBtn = document.getElementById('addToBagBtn');
+
+        // Open cart
+        function openCart() {
+            cartSidebar.classList.add('open');
+            cartOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close cart
+        function closeCartSidebar() {
+            cartSidebar.classList.remove('open');
+            cartOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            // Update cart count
+            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            if (mobileCartCount) mobileCartCount.textContent = totalItems;
+
+            // Update cart items container
+            if (cartItems.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center py-8">Your bag is empty</p>';
+                cartSubtotal.textContent = '$0.00';
+                return;
+            }
+
+            let itemsHTML = '';
+            let subtotal = 0;
+
+            cartItems.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                itemsHTML += `
+                    <div class="cart-item">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-semibold text-gray-800">${item.name}</h4>
+                                <p class="text-sm text-gray-500">${item.specs || ''}</p>
+                            </div>
+                            <button onclick="removeFromCart(${index})" class="text-gray-400 hover:text-red-500">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-2">
+                                <button onclick="updateQuantity(${index}, -1)" class="w-8 h-8 border rounded-lg hover:bg-gray-100">
+                                    <i class="fas fa-minus text-xs"></i>
+                                </button>
+                                <span class="w-8 text-center">${item.quantity}</span>
+                                <button onclick="updateQuantity(${index}, 1)" class="w-8 h-8 border rounded-lg hover:bg-gray-100">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                            <span class="font-semibold text-gray-800">$${itemTotal.toLocaleString()}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartItemsContainer.innerHTML = itemsHTML;
+            cartSubtotal.textContent = `$${subtotal.toLocaleString()}`;
+            
+            // Save to localStorage
+            saveCart();
+        }
+
+        // Add to cart function
+        function addToCart() {
+            const selectedColor = document.querySelector('.color-option.selected')?.getAttribute('title') || 'Black';
+
+            const newItem = {
+                name: 'MSI Stealth 18 HX AI',
+                specs: `RTX 4080 • 32GB RAM • 1TB SSD • ${selectedColor}`,
+                quantity: quantity,
+                price: 2299
+            };
+
+            // Check if same item exists
+            const existingItemIndex = cartItems.findIndex(item => 
+                item.name === newItem.name && 
+                item.specs === newItem.specs
+            );
+
+            if (existingItemIndex !== -1) {
+                cartItems[existingItemIndex].quantity += quantity;
+                showNotification(`Added ${quantity} more ${newItem.name} to bag!`);
+            } else {
+                cartItems.push(newItem);
+                showNotification(`${newItem.name} added to bag!`);
+            }
+
+            updateCartDisplay();
+            openCart();
+        }
+
+        // Remove from cart
+        window.removeFromCart = function(index) {
+            const item = cartItems[index];
+            cartItems.splice(index, 1);
+            updateCartDisplay();
+            showNotification(`${item.name} removed from bag`);
+        };
+
+        // Update quantity
+        window.updateQuantity = function(index, change) {
+            const newQuantity = cartItems[index].quantity + change;
+            if (newQuantity < 1) {
+                removeFromCart(index);
+                return;
+            }
+            if (newQuantity <= maxQuantity) {
+                cartItems[index].quantity = newQuantity;
+                updateCartDisplay();
+            } else {
+                showNotification(`Maximum ${maxQuantity} items per order`, 'error');
+            }
+        };
+
+        // Event listeners
+        cartIcon?.addEventListener('click', openCart);
+        closeCart?.addEventListener('click', closeCartSidebar);
+        cartOverlay?.addEventListener('click', closeCartSidebar);
+        addToBagBtn?.addEventListener('click', addToCart);
+
+        // Mobile cart link
+        const mobileCartLink = document.getElementById('mobileCartLink');
+        mobileCartLink?.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeMobileMenu();
+            openCart();
+        });
+
+        // Initialize
+        loadCart();
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

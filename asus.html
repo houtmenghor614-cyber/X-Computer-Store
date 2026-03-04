@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Computer Store - ASUS ROG Strix Scar G18</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap');
+
+        * {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            position: relative;
+            font-weight: 500;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Cart sidebar */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .cart-overlay.open {
+            display: block;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 1rem 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+        }
+
+        /* Quantity selector */
+        .quantity-btn {
+            transition: all 0.2s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: white;
+        }
+
+        .quantity-btn:hover {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border-color: transparent;
+        }
+
+        .quantity-display {
+            width: 60px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-top: 2px solid #e5e7eb;
+            border-bottom: 2px solid #e5e7eb;
+            background: white;
+        }
+
+        /* Mobile menu transition */
+        #mobileMenuOverlay {
+            transition: opacity 0.3s ease;
+        }
+
+        #mobileMenuOverlay>div {
+            transition: transform 0.3s ease;
+        }
+
+        #mobileMenuOverlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #mobileMenuOverlay.hidden>div {
+            transform: translateX(100%);
+        }
+
+        /* Product image gallery */
+        .thumb-image {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .thumb-image:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        .thumb-image.selected {
+            border: 2px solid #4ECDC4;
+            opacity: 1;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 overflow-x-hidden">
+    <!-- Navbar - Same as homepage -->
+    <nav class="bg-white/80 backdrop-blur-xl shadow-lg fixed w-full z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="index.html" class="text-3xl font-extrabold relative group">
+                    <span class="gradient-text">X Computer Store</span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html#home"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Home</a>
+
+                    <!-- Shop Dropdown -->
+                    <div class="relative group">
+                        <button
+                            class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium flex items-center">
+                            Shop <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div
+                            class="absolute top-full left-0 w-48 bg-white shadow-xl rounded-lg hidden group-hover:block">
+                            <a href="index.html#gaming" class="block px-4 py-3 hover:bg-gray-100">Gaming PCs</a>
+                            <a href="index.html#asus" class="block px-4 py-3 hover:bg-gray-100">Asus</a>
+                            <a href="index.html#msi" class="block px-4 py-3 hover:bg-gray-100">Msi</a>
+                            <a href="index.html#lenovo" class="block px-4 py-3 hover:bg-gray-100">Lenovo</a>
+                        </div>
+                    </div>
+                    <a href="index.html#reviews"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Reviews</a>
+                    <a href="index.html#support"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Support</a>
+                    <a href="index.html#contact"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Contact</a>
+
+                    <!-- Cart Icon with Badge -->
+                    <button id="cartIcon" class="relative">
+                        <i class="fas fa-shopping-bag text-xl text-gray-700 hover:text-red-500 transition-colors"></i>
+                        <span id="cartCount"
+                            class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                            0
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Mobile Button -->
+                <button id="menuBtn"
+                    class="md:hidden text-gray-700 hover:text-red-500 focus:outline-none transition-colors">
+                    <i class="fas fa-bars text-3xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden transition-opacity">
+        <div
+            class="absolute right-0 top-0 h-full w-80 bg-white/95 backdrop-blur-xl shadow-2xl transform transition-transform duration-300 ease-in-out">
+            <div class="p-8">
+                <button id="closeMenuBtn"
+                    class="absolute top-6 right-6 text-gray-500 hover:text-red-500 transition-colors">
+                    <i class="fas fa-times text-3xl"></i>
+                </button>
+
+                <div class="mb-10">
+                    <h2 class="text-3xl font-extrabold gradient-text">X Computer Store</h2>
+                </div>
+
+                <!-- Mobile Navigation -->
+                <ul class="space-y-4">
+                    <li><a href="index.html#home" class="mobile-link block text-gray-700 hover:text-red-500 py-2"><i
+                                class="fas fa-home mr-3 text-red-400"></i> Home</a></li>
+
+                    <!-- Mobile Shop Categories -->
+                    <li class="py-2">
+                        <div class="text-gray-700 font-medium mb-2"><i class="fas fa-laptop mr-3 text-teal-400"></i>
+                            Shop</div>
+                        <ul class="pl-10 space-y-2">
+                            <li><a href="index.html#gaming"
+                                    class="mobile-link text-gray-600 hover:text-red-500 block">Gaming PCs</a></li>
+                            <li><a href="index.html#asus"
+                                    class="mobile-link text-gray-600 hover:text-red-500 block">Asus</a></li>
+                            <li><a href="index.html#lenovo"
+                                    class="mobile-link text-gray-600 hover:text-red-500 block">Lenovo</a></li>
+                            <li><a href="index.html#msi"
+                                    class="mobile-link text-gray-600 hover:text-red-500 block">msi</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="index.html#reviews" class="mobile-link block text-gray-700 hover:text-red-500 py-2"><i
+                                class="fas fa-star mr-3 text-purple-400"></i> Reviews</a></li>
+                    <li><a href="index.html#support" class="mobile-link block text-gray-700 hover:text-red-500 py-2"><i
+                                class="fas fa-headset mr-3 text-blue-400"></i> Support</a></li>
+                    <li><a href="index.html#contact" class="mobile-link block text-gray-700 hover:text-red-500 py-2"><i
+                                class="fas fa-envelope mr-3 text-green-400"></i> Contact</a></li>
+
+                    <!-- Cart in mobile -->
+                    <li class="pt-4 border-t">
+                        <a href="#" id="mobileCartLink" class="mobile-link block text-gray-700 hover:text-red-500 py-2">
+                            <i class="fas fa-shopping-bag mr-3"></i> Bag (<span id="mobileCartCount">0</span>)
+                        </a>
+                    </li>
+
+                    <li class="pt-4">
+                        <a href="#get-started"
+                            class="block bg-gradient-to-r from-red-500 to-teal-400 text-white px-6 py-3 rounded-full text-center font-semibold">
+                            Get Started
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="p-6">
+            <!-- Cart Header -->
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Your Bag</h2>
+                <button id="closeCart" class="text-gray-500 hover:text-red-500 transition-colors">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items Container -->
+            <div id="cartItemsContainer" class="space-y-4">
+                <!-- Cart items will be dynamically added here -->
+            </div>
+
+            <!-- Cart Footer -->
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="font-semibold text-gray-600">Subtotal:</span>
+                    <span id="cartSubtotal" class="text-xl font-bold text-gray-800">$0.00</span>
+                </div>
+
+                <!-- Free shipping message -->
+                <div class="bg-green-50 text-green-600 p-3 rounded-lg text-sm mb-4">
+                    <i class="fas fa-truck mr-2"></i> Free shipping on orders over $500
+                </div>
+
+                <!-- Checkout Button -->
+                <button
+                    class="w-full bg-gradient-to-r from-red-500 to-teal-400 text-white py-4 rounded-lg font-semibold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300">
+                    CHECKOUT
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="notificationMessage">Item added to bag!</span>
+    </div>
+
+    <!-- Product Detail Section -->
+    <section class="pt-32 pb-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <!-- Breadcrumb -->
+            <div class="flex items-center space-x-2 text-sm text-gray-500 mb-8">
+                <a href="index.html" class="hover:text-red-500 transition">Home</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="index.html" class="hover:text-red-500 transition">Shop</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="index.html#asus" class="hover:text-red-500 transition">Asus</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-gray-900 font-medium">ROG Strix Scar G18 (2024)</span>
+            </div>
+
+            <!-- Product Detail Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Product Images -->
+                <div>
+                    <!-- Main Image -->
+                    <div
+                        class="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl overflow-hidden mb-4 aspect-square flex items-center justify-center relative">
+                        <img src="./img/rogscar.jpg" alt="ROG Strix Scar G18" class="w-full h-full object-cover">
+                        <!-- Best Seller Badge on image -->
+                        <span
+                            class="absolute top-6 left-6 bg-red-500 text-white px-4 py-1 rounded-full text-sm font-bold">Best
+                            Seller</span>
+                    </div>
+
+                    <!-- Thumbnail Images -->
+                    <div class="grid grid-cols-4 gap-4">
+                        <div
+                            class="thumb-image selected bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg aspect-square cursor-pointer overflow-hidden">
+                            <img src="./img/rogscar.jpg" alt="ROG Strix Scar G18" class="w-full h-full object-cover">
+                        </div>
+                        <div
+                            class="thumb-image bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg aspect-square cursor-pointer overflow-hidden">
+                            <img src="data:image/jpeg;base64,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"
+                                alt="Thumbnail" class="w-full h-full object-cover">
+                        </div>
+                       
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div>
+                    <!-- Best Seller Badge -->
+                    <span
+                        class="inline-block bg-gradient-to-r from-red-500 to-teal-400 text-white px-4 py-1 rounded-full text-sm font-bold mb-4">
+                        Best Seller
+                    </span>
+
+                    <!-- Title -->
+                    <h1 class="text-4xl font-bold text-gray-800 mb-4">ROG Strix Scar G18 (2024)</h1>
+
+                    <!-- Price -->
+                    <div class="flex items-center space-x-4 mb-6">
+                        <span class="text-3xl font-bold text-gray-800">$2,299</span>
+                        <span class="text-xl text-gray-400 line-through">$2,699</span>
+                        <span class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm font-bold">-15%</span>
+                    </div>
+
+                    <!-- Color Selection -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Color</h3>
+                        <div class="flex space-x-3">
+                            <button
+                                class="color-option selected w-10 h-10 bg-gray-900 rounded-full border-2 border-white shadow-md"
+                                title="Black"></button>
+                            <button
+                                class="color-option w-10 h-10 bg-green-400 rounded-full border-2 border-white shadow-md"
+                                title="Green"></button>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">Select: <span id="selectedColor"
+                                class="font-medium text-gray-700">Black</span></p>
+                    </div>
+
+                    <!-- Specifications -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Specifications</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li><span class="font-medium">Processor:</span> Intel Core i9-14900HX</li>
+                            <li><span class="font-medium">Graphics:</span> NVIDIA RTX 5080 16GB</li>
+                            <li><span class="font-medium">Memory:</span> 32GB DDR5 RAM</li>
+                            <li><span class="font-medium">Storage:</span> 1TB NVMe SSD</li>
+                            <li><span class="font-medium">Display:</span> 18" 240Hz QHD+</li>
+                        </ul>
+                    </div>
+
+                    <!-- Quantity Selector -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Quantity</h3>
+                        <div class="flex items-center space-x-2">
+                            <button class="quantity-btn" id="decreaseQty">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <div class="quantity-display" id="quantityDisplay">1</div>
+                            <button class="quantity-btn" id="increaseQty">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Add to Bag Button -->
+                    <button id="addToBagBtn"
+                        class="w-full bg-gradient-to-r from-red-500 to-teal-400 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-shopping-bag mr-3"></i>
+                        ADD TO BAG
+                    </button>
+
+                    <!-- Free shipping message -->
+                    <div class="mt-4 bg-green-50 text-green-600 p-3 rounded-lg text-sm">
+                        <i class="fas fa-truck mr-2"></i> Free shipping on orders over $500
+                    </div>
+
+                    <!-- Warranty -->
+                    <div class="mt-2 bg-blue-50 text-blue-600 p-3 rounded-lg text-sm">
+                        <i class="fas fa-shield-alt mr-2"></i> 2 Year Warranty Included
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold gradient-text mb-4">X Computer Store</h3>
+                    <p class="text-gray-400">Your trusted source for premium computers since 2020.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Shop</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="index.html#gaming" class="hover:text-white transition">Gaming PCs</a></li>
+                        <li><a href="index.html#asus" class="hover:text-white transition">Asus</a></li>
+                        <li><a href="index.html#msi" class="hover:text-white transition">Msi</a></li>
+                        <li><a href="index.html#lenovo" class="hover:text-white transition">Lenovo</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="index.html#contact" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition">Shipping</a></li>
+                        <li><a href="#" class="hover:text-white transition">Returns</a></li>
+                        <li><a href="#" class="hover:text-white transition">Warranty</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-red-500 transition"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-500 transition"><i
+                                class="fab fa-twitter"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-purple-500 transition"><i
+                                class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 X Computer Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop"
+        class="fixed bottom-8 right-8 w-12 h-12 bg-gradient-to-r from-red-500 to-teal-500 rounded-full shadow-lg opacity-0 invisible transition-all duration-300 hover:scale-110 z-50">
+        <i class="fas fa-arrow-up text-white"></i>
+    </button>
+
+    <script>
+        // Mobile Menu
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+
+        function openMobileMenu() {
+            mobileMenuOverlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            mobileMenuOverlay.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        menuBtn?.addEventListener('click', openMobileMenu);
+        closeMenuBtn?.addEventListener('click', closeMobileMenu);
+
+        mobileMenuOverlay?.addEventListener('click', function (e) {
+            if (e.target === mobileMenuOverlay) {
+                closeMobileMenu();
+            }
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        // Back to Top
+        const backToTop = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 300) {
+                backToTop.style.opacity = '1';
+                backToTop.style.visibility = 'visible';
+            } else {
+                backToTop.style.opacity = '0';
+                backToTop.style.visibility = 'hidden';
+            }
+        });
+
+        backToTop.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Color selection
+        const colorOptions = document.querySelectorAll('.color-option');
+        const selectedColorSpan = document.getElementById('selectedColor');
+
+        colorOptions.forEach(option => {
+            option.addEventListener('click', function () {
+                colorOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+
+                // Update selected color text
+                const color = this.getAttribute('title') || 'Black';
+                selectedColorSpan.textContent = color;
+            });
+        });
+
+        // Quantity selector
+        let quantity = 1;
+        const quantityDisplay = document.getElementById('quantityDisplay');
+        const decreaseBtn = document.getElementById('decreaseQty');
+        const increaseBtn = document.getElementById('increaseQty');
+        const maxQuantity = 10;
+
+        function updateQuantityDisplay() {
+            quantityDisplay.textContent = quantity;
+        }
+
+        decreaseBtn?.addEventListener('click', () => {
+            if (quantity > 1) {
+                quantity--;
+                updateQuantityDisplay();
+            }
+        });
+
+        increaseBtn?.addEventListener('click', () => {
+            if (quantity < maxQuantity) {
+                quantity++;
+                updateQuantityDisplay();
+            } else {
+                showNotification(`Maximum ${maxQuantity} items per order`, 'error');
+            }
+        });
+
+        // Thumbnail selection
+        const thumbnails = document.querySelectorAll('.thumb-image');
+        thumbnails.forEach(thumb => {
+            thumb.addEventListener('click', function () {
+                thumbnails.forEach(t => t.classList.remove('selected'));
+                this.classList.add('selected');
+
+                // Update main image
+                const mainImage = document.querySelector('.aspect-square img');
+                const thumbImg = this.querySelector('img');
+                if (mainImage && thumbImg) {
+                    mainImage.src = thumbImg.src;
+                }
+            });
+        });
+
+        // Cart functionality - Shared with homepage
+        let cartItems = [];
+
+        // Load cart from localStorage (shared with homepage)
+        function loadCart() {
+            const savedCart = localStorage.getItem('cartItems');
+            if (savedCart) {
+                cartItems = JSON.parse(savedCart);
+            }
+            updateCartDisplay();
+        }
+
+        // Save cart to localStorage
+        function saveCart() {
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+        }
+
+        // Notification
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notificationMessage');
+
+        function showNotification(message, type = 'success') {
+            notificationMessage.textContent = message;
+            notification.className = 'notification';
+            if (type === 'error') {
+                notification.classList.add('error');
+            }
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // Cart elements
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartIcon = document.getElementById('cartIcon');
+        const closeCart = document.getElementById('closeCart');
+        const cartCount = document.getElementById('cartCount');
+        const mobileCartCount = document.getElementById('mobileCartCount');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartSubtotal = document.getElementById('cartSubtotal');
+
+        // Open cart
+        function openCart() {
+            cartSidebar.classList.add('open');
+            cartOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close cart
+        function closeCartSidebar() {
+            cartSidebar.classList.remove('open');
+            cartOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            // Update cart count
+            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            if (mobileCartCount) mobileCartCount.textContent = totalItems;
+
+            // Update cart items container
+            if (cartItems.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center py-8">Your bag is empty</p>';
+                cartSubtotal.textContent = '$0.00';
+                return;
+            }
+
+            let itemsHTML = '';
+            let subtotal = 0;
+
+            cartItems.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                itemsHTML += `
+                    <div class="cart-item">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-semibold text-gray-800">${item.name}</h4>
+                                <p class="text-sm text-gray-500">${item.specs || ''}</p>
+                            </div>
+                            <button onclick="removeFromCart(${index})" class="text-gray-400 hover:text-red-500">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-2">
+                                <button onclick="updateQuantity(${index}, -1)" class="w-8 h-8 border rounded-lg hover:bg-gray-100">
+                                    <i class="fas fa-minus text-xs"></i>
+                                </button>
+                                <span class="w-8 text-center">${item.quantity}</span>
+                                <button onclick="updateQuantity(${index}, 1)" class="w-8 h-8 border rounded-lg hover:bg-gray-100">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                            <span class="font-semibold text-gray-800">$${itemTotal.toLocaleString()}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartItemsContainer.innerHTML = itemsHTML;
+            cartSubtotal.textContent = `$${subtotal.toLocaleString()}`;
+
+            // Save to localStorage
+            saveCart();
+        }
+
+        // Add to cart function
+        function addToCart() {
+            const selectedColor = document.querySelector('.color-option.selected')?.getAttribute('title') || 'Black';
+
+            const newItem = {
+                name: 'ROG Strix Scar G18 (2024)',
+                specs: `RTX 5080 • 32GB RAM • 1TB SSD • ${selectedColor}`,
+                quantity: quantity,
+                price: 2299
+            };
+
+            // Check if same item exists
+            const existingItemIndex = cartItems.findIndex(item =>
+                item.name === newItem.name &&
+                item.specs === newItem.specs
+            );
+
+            if (existingItemIndex !== -1) {
+                cartItems[existingItemIndex].quantity += quantity;
+                showNotification(`Added ${quantity} more ${newItem.name} to bag!`);
+            } else {
+                cartItems.push(newItem);
+                showNotification(`${newItem.name} added to bag!`);
+            }
+
+            updateCartDisplay();
+            openCart();
+        }
+
+        // Remove from cart
+        window.removeFromCart = function (index) {
+            const item = cartItems[index];
+            cartItems.splice(index, 1);
+            updateCartDisplay();
+            showNotification(`${item.name} removed from bag`);
+        };
+
+        // Update quantity
+        window.updateQuantity = function (index, change) {
+            const newQuantity = cartItems[index].quantity + change;
+            if (newQuantity < 1) {
+                removeFromCart(index);
+                return;
+            }
+            if (newQuantity <= maxQuantity) {
+                cartItems[index].quantity = newQuantity;
+                updateCartDisplay();
+            } else {
+                showNotification(`Maximum ${maxQuantity} items per order`, 'error');
+            }
+        };
+
+        // Event listeners
+        cartIcon?.addEventListener('click', openCart);
+        closeCart?.addEventListener('click', closeCartSidebar);
+        cartOverlay?.addEventListener('click', closeCartSidebar);
+
+        // Add to bag button
+        const addToBagBtn = document.getElementById('addToBagBtn');
+        addToBagBtn?.addEventListener('click', addToCart);
+
+        // Mobile cart link
+        const mobileCartLink = document.getElementById('mobileCartLink');
+        mobileCartLink?.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeMobileMenu();
+            openCart();
+        });
+
+        // Initialize
+        loadCart();
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
